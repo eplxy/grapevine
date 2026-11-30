@@ -72,3 +72,16 @@ export const useRegisterMutation = () => {
     },
   })
 }
+
+export const useProfileQuery = (userId: string) => {
+  return useMutation({
+    mutationKey: userKeys.profile(userId),
+    mutationFn: async () => {
+      try {
+        return await api.url(`/users/${userId}`).get().json()
+      } catch (err) {
+        throw new Error(getErrorMessage(err), { cause: err })
+      }
+    },
+  })
+}

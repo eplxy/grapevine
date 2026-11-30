@@ -17,6 +17,7 @@ import {
 
 import NewPostButton from "../buttons/new-post-button"
 import { DashboardSettingsPopover } from "./dash-settings-popover"
+import { useAuthSessionQuery } from "@/hooks/queries/auth-queries"
 
 export interface NavMapItemModel {
   title: string
@@ -27,11 +28,12 @@ export interface NavMapItemModel {
 export const NavigationMapping: NavMapItemModel[] = [
   { title: "Home", route: "/", icon: <Home /> },
   { title: "Map", route: "/map", icon: <Map /> },
-  { title: "Profile", route: "/profile", icon: <User /> },
+  { title: "Profile", route: "/profile/$userId", icon: <User /> },
 ]
 
 export function AppSidebar() {
   const pathname = useLocation({ select: (location) => location.pathname })
+  const sessionQuery = useAuthSessionQuery()
 
   return (
     <Sidebar collapsible="icon">
@@ -58,7 +60,14 @@ export function AppSidebar() {
                     asChild
                     isActive={pathname.toLowerCase() == item.route}
                   >
-                    <Link to={item.route}>
+                    <Link
+                      to={item.route}
+                      params={
+                        item.route === "/profile/$userId"
+                          ? { userId: sessionQuery.data?.user_id }
+                          : {}
+                      }
+                    >
                       {item.icon}
                       <span className="ml-2">{item.title}</span>
                     </Link>
