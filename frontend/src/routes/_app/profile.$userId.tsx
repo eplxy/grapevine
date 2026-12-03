@@ -1,3 +1,4 @@
+import ProfileTabs from "@/components/profile/profile-tabs"
 import UserAvatar from "@/components/user-avatar"
 import { useAuthSessionQuery } from "@/hooks/queries/auth-queries"
 import { useProfileQuery } from "@/hooks/queries/user-queries"
@@ -20,28 +21,43 @@ function RouteComponent() {
 
   const sessionQuery = useAuthSessionQuery()
   const profileQuery = useProfileQuery(userId)
+  const profile = profileQuery.data
   const isOwner = sessionQuery.data?.user_id === userId
+
+  const renderInfoSection = () => {
+    return (
+      <div className="flex flex-col gap-2 p-6">
+        <h1 className="text-2xl font-semibold">
+          {profileQuery.isSuccess && profileQuery.data?.name}
+        </h1>
+        {profile?.bio && <span>{profile?.bio || sampleBio}</span>}
+        <div className="flex flex-row gap-8">
+          <span className="text-sm text-muted-foreground">Posts</span>
+          <span className="text-sm text-muted-foreground">Followers</span>
+          <span className="text-sm text-muted-foreground">Following</span>
+        </div>
+      </div>
+    )
+  }
+
+  const renderBannerSection = () => {
+    return (
+      <div className="relative mb-20">
+        <div className="h-48 w-full bg-accent" />
+        <UserAvatar className="absolute bottom-0 left-4 h-36 w-36 translate-y-1/2 border-4 border-card" />
+      </div>
+    )
+  }
 
   return (
     <>
-      <div className="flex min-h-screen w-full flex-col gap-2 bg-card md:max-w-150">
-        <div className="relative">
-          <div className="h-48 w-full bg-accent"></div>
-
-          <UserAvatar className="-top-16 left-4 h-36 w-36" />
-        </div>
-
-        <div className="flex flex-col gap-2 p-4">
-          <h1 className="text-2xl font-semibold">
-            {profileQuery.isSuccess && profileQuery.data?.name}
-          </h1>
-          <span className="text-sm text-muted-foreground">
-            {sessionQuery.isSuccess && sessionQuery.data?.user_id === userId
-              ? "This is you"
-              : `User ID: ${userId}`}
-          </span>
-        </div>
+      <div className="min-h-screen w-full flex-col gap-2 bg-card md:max-w-150">
+        {renderBannerSection()}
+        {renderInfoSection()}
+        <ProfileTabs profile={profile} />
       </div>
     </>
   )
 }
+
+const sampleBio = "hello this is my bio! super duper bio!"
