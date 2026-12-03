@@ -1,6 +1,6 @@
 import { api } from "@/lib/api"
 import { setAccessToken } from "@/lib/api"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { queryClient } from "@/router"
 import { userKeys } from "./query-keys"
 import { toast } from "react-toastify"
@@ -25,6 +25,15 @@ export interface PostRegisterRequestModel {
 export interface PostRegisterResponseModel {
   user_id: string
   message: string
+}
+
+export interface GetUserProfileResponseModel {
+  user_id: string
+  name: string
+  updated_at: string
+  bio: string
+  profile_image_url: string
+  banner_image_url: string
 }
 
 export const useLoginMutation = () => {
@@ -74,11 +83,14 @@ export const useRegisterMutation = () => {
 }
 
 export const useProfileQuery = (userId: string) => {
-  return useMutation({
-    mutationKey: userKeys.profile(userId),
-    mutationFn: async () => {
+  return useQuery({
+    queryKey: userKeys.profile(userId),
+    queryFn: async () => {
       try {
-        return await api.url(`/users/${userId}`).get().json()
+        return await api
+          .url(`/users/${userId}`)
+          .get()
+          .json<GetUserProfileResponseModel>()
       } catch (err) {
         throw new Error(getErrorMessage(err), { cause: err })
       }

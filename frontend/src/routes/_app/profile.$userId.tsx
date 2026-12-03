@@ -20,6 +20,7 @@ function RouteComponent() {
 
   const sessionQuery = useAuthSessionQuery()
   const profileQuery = useProfileQuery(userId)
+  const isOwner = sessionQuery.data?.user_id === userId
 
   return (
     <>

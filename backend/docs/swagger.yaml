@@ -204,6 +204,28 @@ definitions:
       url:
         type: string
     type: object
+  models.Profile:
+    properties:
+      banner_image_url:
+        type: string
+      bio:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      profile_image_url:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  responses.ErrorResponse:
+    properties:
+      code:
+        type: string
+      error:
+        type: string
+    type: object
   router.PingResponse:
     properties:
       message:
@@ -929,6 +951,37 @@ paths:
       summary: Create a Review
       tags:
       - posts
+  /users/{id}:
+    get:
+      description: Return the profile associated with a user ID.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Profile'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+      summary: Get a user profile
+      tags:
+      - users
 securityDefinitions:
   BearerAuth:
     description: Type "Bearer" followed by a space and JWT token.
