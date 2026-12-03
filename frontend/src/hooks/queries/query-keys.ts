@@ -23,7 +23,9 @@ export const userKeys = {
 export const postKeys = {
   post: ["post"] as const,
   feed: ["feed"] as const,
+  userPosts: ["user-posts"] as const,
   getFeed: () => postKeys.feed,
+  getUserPosts: (userId: string) => [...postKeys.userPosts, userId] as const,
   getPost: (postId: number) => [postKeys.post, postId] as const,
   getComments: (postId: number) =>
     [...postKeys.post, postId, "comments"] as const,

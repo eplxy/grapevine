@@ -15,7 +15,7 @@ type ProfileTabsType = keyof typeof ProfileTabsType
 
 export default function ProfileTabs(props: ProfileTabsProps) {
   return (
-    <Tabs defaultValue="account" className="w-full">
+    <Tabs defaultValue={ProfileTabsType.POSTS} className="w-full">
       <TabsList
         className="min-h-10 w-full rounded-none bg-transparent"
         variant={"line"}
@@ -27,7 +27,7 @@ export default function ProfileTabs(props: ProfileTabsProps) {
       {props.profile && (
         <>
           <TabsContent value={ProfileTabsType.POSTS}>
-            <PostsTab userId={props.profile.user_id} />
+            <PostsTab userId={props.profile.id} />
           </TabsContent>
           <TabsContent value={ProfileTabsType.GALLERY}>
             <div className="flex w-full justify-center py-8">

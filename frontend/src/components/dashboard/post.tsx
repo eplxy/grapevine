@@ -5,6 +5,7 @@ import { VIEWER_CLASSES } from "@/styles/styles"
 import { useNavigate } from "@tanstack/react-router"
 import { generateHTML } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
+import clsx from "clsx"
 import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
 import { Edit, MessageCircle, MoreHorizontal, Trash } from "lucide-react"
@@ -27,6 +28,7 @@ import PostCarouselImage from "./post-carousel-image"
 
 type PostProps = {
   feedItem: FeedItemModel
+  variant?: "default" | "profile"
 }
 
 dayjs.extend(relativeTime)
@@ -106,7 +108,9 @@ export default function Post(props: PostProps) {
 
   return (
     <Card
-      className="cursor-pointer border-b border-none pb-4 shadow-none"
+      className={clsx("cursor-pointer border-b border-none pb-4 shadow-none", {
+        "rounded-none ring-0": props.variant === "profile",
+      })}
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
       role="link"
@@ -176,7 +180,10 @@ export default function Post(props: PostProps) {
       </CardContent>
       <CardFooter className="flex gap-6 text-muted-foreground">
         <LikeButton feedItem={feedItem} disabled={!isLoggedIn} />
-        <button className="flex items-center gap-2 text-sm transition-colors hover:text-foreground" onClick={navigateToPost}>
+        <button
+          className="flex items-center gap-2 text-sm transition-colors hover:text-foreground"
+          onClick={navigateToPost}
+        >
           <MessageCircle className="h-5 w-5" /> {feedItem.comment_count}
         </button>
         {/*<button className="flex items-center gap-2 text-sm transition-colors hover:text-foreground">

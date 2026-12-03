@@ -28,7 +28,7 @@ export interface PostRegisterResponseModel {
 }
 
 export interface GetUserProfileResponseModel {
-  user_id: string
+  id: string
   name: string
   updated_at: string
   bio: string

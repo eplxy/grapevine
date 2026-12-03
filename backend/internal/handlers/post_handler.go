@@ -270,6 +270,64 @@ func (h *PostHandler) GetHomeFeedHandler(c *gin.Context) {
 	})
 }
 
+// GetUserPostsHandler fetches a user's posts in reverse chronological order.
+// @Summary      Get User Posts
+// @Description  Returns paginated posts authored by a user.
+// @Tags         posts
+// @Produce      json
+// @Param        id path int true "User ID"
+// @Param        limit query int false "Pagination limit" default(10)
+// @Param        cursor query string false "Opaque cursor returned by the previous page"
+// @Success      200 {object} map[string]interface{}
+// @Failure      400,500 {object} map[string]string
+// @Router       /users/{id}/posts [get]
+func (h *PostHandler) GetUserPostsHandler(c *gin.Context) {
+	postAuthorID, err := strconv.Atoi(c.Param("id"))
+	if err != nil || postAuthorID < 1 {
+		responses.WriteBadRequest(c, "invalid_id", "User ID must be a positive number")
+		return
+	}
+
+	limit, err := strconv.Atoi(c.DefaultQuery("limit", strconv.Itoa(defaultFeedLimit)))
+	if err != nil || limit < 1 || limit > maxFeedLimit {
+		responses.WriteBadRequest(c, "invalid_limit", fmt.Sprintf("limit must be between 1 and %d", maxFeedLimit))
+		return
+	}
+
+	cursor, err := decodeFeedCursor(c.Query("cursor"))
+	if err != nil {
+		responses.WriteBadRequest(c, "invalid_cursor", "cursor is invalid")
+		return
+	}
+
+	page, err := h.postRepo.GetUserPosts(c.Request.Context(), limit, postAuthorID, getOptionalUserID(c), cursor)
+	if err != nil {
+		responses.WriteError(c, http.StatusInternalServerError, "fetch_failed", fmt.Sprintf("Failed to load user posts. %v", err))
+		return
+	}
+
+	nextCursor := ""
+	if page.HasMore && len(page.Items) > 0 {
+		last := page.Items[len(page.Items)-1]
+		nextCursor, err = encodeFeedCursor(database.FeedCursor{
+			CreatedAt: last.CreatedAt,
+			PostID:    last.PostID,
+		})
+		if err != nil {
+			responses.WriteError(c, http.StatusInternalServerError, "cursor_failed", "Failed to create feed cursor.")
+			return
+		}
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data": page.Items,
+		"pagination": gin.H{
+			"has_more":    page.HasMore,
+			"next_cursor": nextCursor,
+		},
+	})
+}
+
 func encodeFeedCursor(cursor database.FeedCursor) (string, error) {
 	payload, err := json.Marshal(feedCursorPayload{CreatedAt: cursor.CreatedAt, PostID: cursor.PostID})
 	if err != nil {

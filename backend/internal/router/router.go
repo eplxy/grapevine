@@ -56,6 +56,7 @@ func SetupRouter(
 	locationGroup.POST("/details", middleware.RateLimitMiddleware(autocompleteLimiter), locationHandler.LocationDetailsHandler)
 
 	userGroup := router.Group("/users")
+	userGroup.GET("/:id/posts", middleware.OptionalAuthMiddleware(), postHandler.GetUserPostsHandler)
 	userGroup.GET("/:id", profileHandler.GetProfileHandler)
 
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
