@@ -1,11 +1,10 @@
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import { useAuthSessionQuery } from "@/hooks/queries/auth-queries"
 import {
   useCommentsInfiniteQuery,
   useCreateCommentMutation,
 } from "@/hooks/queries/post-queries"
-import { useAuthSessionQuery } from "@/hooks/queries/auth-queries"
-import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
 import { Loader2, Send } from "lucide-react"
