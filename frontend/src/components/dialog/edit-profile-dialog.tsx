@@ -14,12 +14,13 @@ import {
 import { Field } from "../ui/field"
 import { Label } from "../ui/label"
 import { Textarea } from "../ui/textarea"
-import { AvatarEditor, BannerEditor } from "../user-avatar"
+import { AvatarEditor, BannerEditor } from "../avatar/editors"
 import { cn } from "cn"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 
 export type EditProfileDialogProps = {
   current: GetUserProfileResponseModel
+  userId: string
 }
 
 export default function EditProfileDialog(props: EditProfileDialogProps) {
@@ -34,9 +35,7 @@ export default function EditProfileDialog(props: EditProfileDialogProps) {
   const [bannerImageCleared, setBannerImageCleared] = useState(false)
   const [bannerImagePreview, setBannerImagePreview] = useState<string>()
   const bannerImagePreviewRef = useRef<string | undefined>(undefined)
-  const profileUpdateMutation = useProfileUpdateMutation(
-    String(props.current.id)
-  )
+  const profileUpdateMutation = useProfileUpdateMutation(props.userId)
 
   const clearProfileImagePreview = () => {
     if (profileImagePreviewRef.current) {
@@ -190,7 +189,7 @@ export default function EditProfileDialog(props: EditProfileDialogProps) {
                 className="absolute bottom-0 left-4 h-32 w-32 translate-y-1/2 border-4 border-card"
               />
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end">
               <Button
                 type="button"
                 variant="ghost"
@@ -243,7 +242,7 @@ export default function EditProfileDialog(props: EditProfileDialogProps) {
               {getErrorMessage(profileUpdateMutation.error)}
             </p>
           )}
-          <DialogFooter className="gap-8 px-6 pb-6">
+          <DialogFooter className="px-6 pb-6">
             <DialogClose asChild>
               <Button
                 type="button"

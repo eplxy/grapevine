@@ -1,17 +1,15 @@
+import BackNavHeader from "@/components/app-navigation/back-nav-header"
 import CommentSection from "@/components/comment-section"
 import FullPost from "@/components/full-post"
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useGetPost } from "@/hooks/queries/post-queries"
-import { createFileRoute, useRouter } from "@tanstack/react-router"
-import { ArrowLeft } from "lucide-react"
+import { createFileRoute } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/_app/post/$postId")({
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  const router = useRouter()
   const { postId: postIdString } = Route.useParams()
   const postId = parseInt(postIdString, 10)
   const postQuery = useGetPost(postId)
@@ -19,23 +17,12 @@ function RouteComponent() {
   return (
     <>
       <main className="flex min-h-screen w-full flex-col gap-2 bg-card px-2 md:max-w-150">
-        <div className="sticky top-0 z-10 flex flex-row items-center gap-4 bg-card pt-4 p-2">
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            onClick={() => router.history.back()}
-            className="cursor-pointer"
-          >
-            <ArrowLeft />
-          </Button>
-          <h1 className="text-lg font-semibold">Post</h1>
-        </div>
-        <Separator orientation="horizontal"/>
+        <BackNavHeader text={"Post"} />
 
         {postQuery.isSuccess && !!postQuery.data && (
-          <div className="p-4 gap-4 flex flex-col">
+          <div className="flex flex-col gap-4 p-4">
             <FullPost post={postQuery.data} />
-            <Separator orientation="horizontal"/>
+            <Separator orientation="horizontal" />
             <CommentSection postId={postQuery.data.post_id} />
           </div>
         )}

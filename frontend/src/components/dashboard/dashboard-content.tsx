@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select"
-import UserAvatar from "../user-avatar"
+import UserAvatar from "../avatar/user-avatar"
 import CreateNoteDialog from "./create-note-dialog"
 import PostList from "./post-list"
 

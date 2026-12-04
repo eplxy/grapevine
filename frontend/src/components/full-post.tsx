@@ -7,7 +7,7 @@ import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
 import { useMemo } from "react"
 import { MediaCarousel } from "./dashboard/post"
-import UserAvatar from "./user-avatar"
+import UserAvatar from "./avatar/user-avatar"
 import StarRating from "./review/star-rating"
 
 export interface FullPostProps {

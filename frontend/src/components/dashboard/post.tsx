@@ -23,7 +23,7 @@ import {
 } from "../ui/carousel"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
-import UserAvatar from "../user-avatar"
+import UserAvatar from "../avatar/user-avatar"
 import PostCarouselImage from "./post-carousel-image"
 
 type PostProps = {

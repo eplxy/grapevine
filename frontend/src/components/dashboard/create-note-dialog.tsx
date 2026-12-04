@@ -9,7 +9,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "../ui/dialog"
-import UserAvatar from "../user-avatar"
+import UserAvatar from "../avatar/user-avatar"
 
 import { Placeholder } from "@tiptap/extensions"
 import { EditorContent, useEditor } from "@tiptap/react"

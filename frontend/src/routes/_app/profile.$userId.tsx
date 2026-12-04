@@ -1,6 +1,7 @@
+import BackNavHeader from "@/components/app-navigation/back-nav-header"
 import EditProfileDialog from "@/components/dialog/edit-profile-dialog"
 import ProfileTabs from "@/components/profile/profile-tabs"
-import UserAvatar from "@/components/user-avatar"
+import UserAvatar from "@/components/avatar/user-avatar"
 import { useAuthSessionQuery } from "@/hooks/queries/auth-queries"
 import { useProfileQuery } from "@/hooks/queries/user-queries"
 import { createFileRoute, redirect } from "@tanstack/react-router"
@@ -47,6 +48,7 @@ function RouteComponent() {
         <div className="h-48 w-full overflow-hidden bg-accent">
           {profile?.banner_image_url && (
             <img
+              key={profile.banner_image_url}
               src={profile.banner_image_url}
               alt={`${profile.name}'s profile banner`}
               className="size-full object-cover"
@@ -54,11 +56,14 @@ function RouteComponent() {
           )}
         </div>
         <UserAvatar
+          key={profile?.profile_image_url ?? "profile-image-fallback"}
           username={profile?.name}
           src={profile?.profile_image_url ?? null}
           className="absolute bottom-0 left-4 h-36 w-36 translate-y-1/2 border-4 border-card"
         />
-        {isOwner && !!profile && <EditProfileDialog current={profile} />}
+        {isOwner && !!profile && (
+          <EditProfileDialog current={profile} userId={userId} />
+        )}
       </div>
     )
   }
@@ -66,6 +71,7 @@ function RouteComponent() {
   return (
     <>
       <div className="min-h-screen w-full flex-col gap-2 bg-card md:max-w-150">
+        <BackNavHeader text={profile?.name || "Profile"} />
         {renderBannerSection()}
         {renderInfoSection()}
         <ProfileTabs profile={profile} />
