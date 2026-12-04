@@ -31,7 +31,7 @@ function RouteComponent() {
         <h1 className="text-2xl font-semibold">
           {profileQuery.isSuccess && profileQuery.data?.name}
         </h1>
-        {profile?.bio && <span>{profile?.bio || sampleBio}</span>}
+        {profile?.bio && <span>{profile.bio}</span>}
         <div className="flex flex-row gap-8">
           <span className="text-sm text-muted-foreground">Posts</span>
           <span className="text-sm text-muted-foreground">Followers</span>
@@ -44,8 +44,20 @@ function RouteComponent() {
   const renderBannerSection = () => {
     return (
       <div className="relative mb-20">
-        <div className="h-48 w-full bg-accent" />
-        <UserAvatar className="absolute bottom-0 left-4 h-36 w-36 translate-y-1/2 border-4 border-card" />
+        <div className="h-48 w-full overflow-hidden bg-accent">
+          {profile?.banner_image_url && (
+            <img
+              src={profile.banner_image_url}
+              alt={`${profile.name}'s profile banner`}
+              className="size-full object-cover"
+            />
+          )}
+        </div>
+        <UserAvatar
+          username={profile?.name}
+          src={profile?.profile_image_url ?? null}
+          className="absolute bottom-0 left-4 h-36 w-36 translate-y-1/2 border-4 border-card"
+        />
         {isOwner && !!profile && <EditProfileDialog current={profile} />}
       </div>
     )
@@ -62,5 +74,3 @@ function RouteComponent() {
     </>
   )
 }
-
-const sampleBio = "hello this is my bio! super duper bio!"

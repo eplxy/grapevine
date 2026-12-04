@@ -172,6 +172,10 @@ func (s *mediaRepoStub) DeleteMedia(_ context.Context, fileName string) error {
 	return s.err
 }
 
+func (s *mediaRepoStub) UploadProfileImage(context.Context, int, database.ProfileImageKind, []byte) (string, error) {
+	return "", s.err
+}
+
 func TestFinalizeMedia(t *testing.T) {
 	repo := &mediaRepoStub{}
 	handler := &PostHandler{mediaRepo: repo}

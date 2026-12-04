@@ -27,7 +27,7 @@ export default function ProfileTabs(props: ProfileTabsProps) {
       {props.profile && (
         <>
           <TabsContent value={ProfileTabsType.POSTS}>
-            <PostsTab userId={props.profile.id} />
+            <PostsTab userId={String(props.profile.id)} />
           </TabsContent>
           <TabsContent value={ProfileTabsType.GALLERY}>
             <div className="flex w-full justify-center py-8">

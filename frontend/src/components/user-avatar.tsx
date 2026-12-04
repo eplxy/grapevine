@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react"
 import { CameraIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { Button } from "./ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
 import {
@@ -23,49 +24,117 @@ import {
 type UserAvatarProps = {
   username?: string
   userId?: string
-  src?: string
+  src?: string | null
   action?: ReactNode
 } & ComponentProps<typeof Avatar>
 
 export default function UserAvatar(props: UserAvatarProps) {
   const { action, ...avatarProps } = props
   const src =
-    avatarProps.src ||
-    `https://cdn.discordapp.com/avatars/283015837936254976/29a3fa5619333d6e13865d9eb1ec1a04.webp`
+    avatarProps.src === null
+      ? undefined
+      : avatarProps.src ||
+        `https://cdn.discordapp.com/avatars/283015837936254976/29a3fa5619333d6e13865d9eb1ec1a04.webp`
 
-  // const src = ""
   const fallbackName = avatarProps.username || "?"
   const fallbackDisplay = getInitials(fallbackName)
 
   return (
     <Avatar {...avatarProps}>
-      <AvatarImage src={src} />
+      {src && <AvatarImage src={src} />}
       <AvatarFallback>{fallbackDisplay}</AvatarFallback>
       {action}
     </Avatar>
   )
 }
 
-type AvatarEditorProps = UserAvatarProps & {
-  onChange?: (file: File) => void
+type AvatarEditorProps = Omit<UserAvatarProps, "action" | "onChange"> & {
+  onChange: (file: File) => void
 }
 
 export function AvatarEditor(props: AvatarEditorProps) {
   const { onChange, ...avatarProps } = props
+
+  return (
+    <CroppedImagePicker
+      aspect={1}
+      outputWidth={512}
+      fileName="profile.jpg"
+      label="profile picture"
+      onChange={onChange}
+      renderTrigger={(changeImageButton) => (
+        <UserAvatar
+          {...avatarProps}
+          aria-label="Profile picture preview"
+          action={changeImageButton}
+        />
+      )}
+    />
+  )
+}
+
+type BannerEditorProps = {
+  src?: string | null
+  onChange: (file: File) => void
+  className?: string
+}
+
+export function BannerEditor({ src, onChange, className }: BannerEditorProps) {
+  return (
+    <CroppedImagePicker
+      aspect={3}
+      outputWidth={1500}
+      fileName="banner.jpg"
+      label="profile banner"
+      onChange={onChange}
+      renderTrigger={(changeImageButton) => (
+        <div
+          className={cn(
+            "relative h-40 w-full overflow-hidden rounded-lg bg-accent",
+            className
+          )}
+        >
+          {src && (
+            <img
+              src={src}
+              alt="Profile banner preview"
+              className="absolute inset-0 size-full object-cover"
+            />
+          )}
+          {changeImageButton}
+        </div>
+      )}
+    />
+  )
+}
+
+type CroppedImagePickerProps = {
+  aspect: number
+  outputWidth: number
+  fileName: string
+  label: string
+  onChange: (file: File) => void
+  renderTrigger: (changeImageButton: ReactNode) => ReactNode
+}
+
+function CroppedImagePicker({
+  aspect,
+  outputWidth,
+  fileName,
+  label,
+  onChange,
+  renderTrigger,
+}: CroppedImagePickerProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [imageSrc, setImageSrc] = useState<string>()
-  const [imageFile, setImageFile] = useState<File>()
-  const [croppedImageSrc, setCroppedImageSrc] = useState<string>()
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null)
-  const [isCropDialogOpen, setIsCropDialogOpen] = useState(false)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isApplying, setIsApplying] = useState(false)
-  const [selectionError, setSelectionError] = useState<string>()
-  const [cropError, setCropError] = useState<string>()
+  const [error, setError] = useState<string>()
 
   useObjectUrlCleanup(imageSrc)
-  useObjectUrlCleanup(croppedImageSrc)
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -73,80 +142,79 @@ export function AvatarEditor(props: AvatarEditorProps) {
     if (!file) return
 
     if (!file.type.startsWith("image/")) {
-      setSelectionError("Choose an image file to continue.")
+      setError("Choose an image file to continue.")
       return
     }
 
-    setImageFile(file)
     setImageSrc(URL.createObjectURL(file))
     setCroppedAreaPixels(null)
     setCrop({ x: 0, y: 0 })
     setZoom(1)
-    setCropError(undefined)
-    setSelectionError(undefined)
-    setIsCropDialogOpen(true)
+    setError(undefined)
+    setIsDialogOpen(true)
   }
 
-  const handleCropDialogOpenChange = (open: boolean) => {
+  const handleDialogOpenChange = (open: boolean) => {
     if (!open && isApplying) return
-
-    setIsCropDialogOpen(open)
+    setIsDialogOpen(open)
     if (!open) {
       setImageSrc(undefined)
-      setImageFile(undefined)
       setCroppedAreaPixels(null)
       setCrop({ x: 0, y: 0 })
       setZoom(1)
-      setCropError(undefined)
+      setError(undefined)
     }
   }
 
-  const handleApplyCrop = async () => {
-    if (!imageSrc || !imageFile || !croppedAreaPixels) return
+  const handleConfirm = async () => {
+    if (!imageSrc || !croppedAreaPixels) return
 
     setIsApplying(true)
-    setCropError(undefined)
+    setError(undefined)
     let croppedFile: File
     try {
       croppedFile = await createCroppedImage(
         imageSrc,
         croppedAreaPixels,
-        imageFile.name
+        fileName,
+        outputWidth,
+        Math.round(outputWidth / aspect)
       )
     } catch (cropError) {
-      console.error("Failed to crop avatar image:", cropError)
-      setCropError("Could not crop this image. Please try another image.")
+      console.error("Failed to crop profile image:", cropError)
+      setError("Could not crop this image. Please try another image.")
       setIsApplying(false)
       return
     }
 
-    setCroppedImageSrc(URL.createObjectURL(croppedFile))
+    if (croppedFile.size > 5 * 1024 * 1024) {
+      setError("The cropped image must be no larger than 5 MB.")
+      setIsApplying(false)
+      return
+    }
+
     setIsApplying(false)
-    handleCropDialogOpenChange(false)
-    onChange?.(croppedFile)
+    handleDialogOpenChange(false)
+    onChange(croppedFile)
   }
+
+  const changeImageButton = (
+    <Button
+      type="button"
+      variant="secondary"
+      size="icon-sm"
+      aria-label={`Change ${label}`}
+      title={`Change ${label}`}
+      className="absolute right-2 bottom-2 z-10 rounded-full border-2 border-background shadow"
+      onClick={() => inputRef.current?.click()}
+    >
+      <CameraIcon />
+    </Button>
+  )
 
   return (
     <>
-      <UserAvatar
-        {...avatarProps}
-        src={croppedImageSrc ?? avatarProps.src}
-        aria-label="Profile picture preview"
-        action={
-          <Button
-            type="button"
-            variant="secondary"
-            size="icon-sm"
-            aria-label="Change profile picture"
-            title="Change profile picture"
-            className="absolute right-0 bottom-0 z-10 rounded-full border-2 border-background shadow"
-            onClick={() => inputRef.current?.click()}
-          >
-            <CameraIcon />
-          </Button>
-        }
-      />
-
+      {renderTrigger(changeImageButton)}
       <input
         ref={inputRef}
         type="file"
@@ -154,16 +222,15 @@ export function AvatarEditor(props: AvatarEditorProps) {
         className="hidden"
         onChange={handleFileChange}
       />
-      {selectionError && (
+      {error && !isDialogOpen && (
         <p role="alert" className="text-sm text-destructive">
-          {selectionError}
+          {error}
         </p>
       )}
-
-      <Dialog open={isCropDialogOpen} onOpenChange={handleCropDialogOpenChange}>
+      <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Crop profile picture</DialogTitle>
+            <DialogTitle>Crop {label}</DialogTitle>
             <DialogDescription>
               Drag the image to position it and adjust the zoom before saving.
             </DialogDescription>
@@ -175,7 +242,7 @@ export function AvatarEditor(props: AvatarEditorProps) {
                   image={imageSrc}
                   crop={crop}
                   zoom={zoom}
-                  aspect={1}
+                  aspect={aspect}
                   onCropChange={setCrop}
                   onZoomChange={setZoom}
                   onCropComplete={(_, areaPixels) =>
@@ -198,23 +265,23 @@ export function AvatarEditor(props: AvatarEditorProps) {
               </label>
             </>
           )}
-          {cropError && (
+          {error && (
             <p role="alert" className="text-sm text-destructive">
-              {cropError}
+              {error}
             </p>
           )}
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              onClick={() => handleCropDialogOpenChange(false)}
+              onClick={() => handleDialogOpenChange(false)}
               disabled={isApplying}
             >
               Cancel
             </Button>
             <Button
               type="button"
-              onClick={handleApplyCrop}
+              onClick={handleConfirm}
               disabled={isApplying || !croppedAreaPixels}
             >
               {isApplying ? "Cropping..." : "Confirm crop"}
@@ -237,20 +304,24 @@ function useObjectUrlCleanup(url?: string) {
 function createCroppedImage(
   imageSrc: string,
   cropArea: Area,
-  originalName: string
+  fileName: string,
+  outputWidth: number,
+  outputHeight: number
 ): Promise<File> {
   return new Promise((resolve, reject) => {
     const image = new Image()
     image.onload = () => {
       const canvas = document.createElement("canvas")
-      canvas.width = Math.round(cropArea.width)
-      canvas.height = Math.round(cropArea.height)
+      canvas.width = outputWidth
+      canvas.height = outputHeight
       const context = canvas.getContext("2d")
       if (!context) {
         reject(new Error("Canvas is not available"))
         return
       }
 
+      context.fillStyle = "#fff"
+      context.fillRect(0, 0, outputWidth, outputHeight)
       context.drawImage(
         image,
         cropArea.x,
@@ -269,9 +340,8 @@ function createCroppedImage(
             return
           }
 
-          const baseName = originalName.replace(/\.[^.]+$/, "") || "avatar"
           resolve(
-            new File([blob], `${baseName}-avatar.jpg`, {
+            new File([blob], fileName, {
               type: "image/jpeg",
               lastModified: Date.now(),
             })

@@ -70,7 +70,7 @@ func main() {
 	postHandler := handlers.NewPostHandler(postRepo, locationRepo, mediaRepo)
 	mediaHandler := handlers.NewMediaHandler(mediaRepo)
 	locationHandler := handlers.NewLocationHandler(locationRepo, placesClient)
-	profileHandler := handlers.NewProfileHandler(userRepo)
+	profileHandler := handlers.NewProfileHandler(userRepo, mediaRepo)
 
 	engine := router.SetupRouter(env, authHandler, postHandler, mediaHandler, locationHandler, profileHandler)
 	engine.Run()

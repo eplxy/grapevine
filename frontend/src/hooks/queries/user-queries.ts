@@ -28,12 +28,12 @@ export interface PostRegisterResponseModel {
 }
 
 export interface GetUserProfileResponseModel {
-  id: string
+  id: number
   name: string
   updated_at: string
-  bio: string
-  profile_image_url: string
-  banner_image_url: string
+  bio: string | null
+  profile_image_url: string | null
+  banner_image_url: string | null
 }
 
 export const useLoginMutation = () => {
@@ -94,6 +94,27 @@ export const useProfileQuery = (userId: string) => {
       } catch (err) {
         throw new Error(getErrorMessage(err), { cause: err })
       }
+    },
+  })
+}
+
+export const useProfileUpdateMutation = (userId: string) => {
+  return useMutation({
+    mutationKey: userKeys.updateProfile(userId),
+    mutationFn: async (formData: FormData) => {
+      try {
+        return await api
+          .url("/users/me")
+          .body(formData)
+          .patch()
+          .json<GetUserProfileResponseModel>()
+      } catch (err) {
+        throw new Error(getErrorMessage(err), { cause: err })
+      }
+    },
+    onSuccess: (profile) => {
+      queryClient.setQueryData(userKeys.profile(userId), profile)
+      queryClient.invalidateQueries({ queryKey: userKeys.profile(userId) })
     },
   })
 }

@@ -65,7 +65,7 @@ export interface LocationDetails {
 }
 
 export interface UserProfileModel {
-  bio: string
-  profile_image_url?: string
-  banner_image_url?: string
+  bio: string | null
+  profile_image_url: string | null
+  banner_image_url: string | null
 }

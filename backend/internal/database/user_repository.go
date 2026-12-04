@@ -21,6 +21,7 @@ type UserDomain interface {
 
 type ProfileDomain interface {
 	GetProfileByID(ctx context.Context, id int) (*models.Profile, error)
+	UpdateProfile(ctx context.Context, id int, update models.ProfileUpdate) (*models.Profile, error)
 }
 
 func NewUserRepository(db *pgxpool.Pool) *UserRepository {
@@ -100,6 +101,36 @@ func (r *UserRepository) GetProfileByID(ctx context.Context, id int) (*models.Pr
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get profile: %w", err)
+	}
+	return &profile, nil
+}
+
+func (r *UserRepository) UpdateProfile(ctx context.Context, id int, update models.ProfileUpdate) (*models.Profile, error) {
+	var profile models.Profile
+	err := r.db.QueryRow(ctx, `
+		UPDATE profiles p
+		SET
+			bio = CASE WHEN $2 THEN $3::TEXT ELSE p.bio END,
+			profile_image_url = CASE WHEN $4 THEN $5::TEXT ELSE p.profile_image_url END,
+			banner_image_url = CASE WHEN $6 THEN $7::TEXT ELSE p.banner_image_url END,
+			updated_at = NOW()
+		WHERE p.id = $1
+		RETURNING p.id, (SELECT u.name FROM users u WHERE u.id = p.id), p.updated_at, p.bio, p.profile_image_url, p.banner_image_url
+	`,
+		id,
+		update.Bio.Set, update.Bio.Value,
+		update.ProfileImageUrl.Set, update.ProfileImageUrl.Value,
+		update.BannerImageUrl.Set, update.BannerImageUrl.Value,
+	).Scan(
+		&profile.ID,
+		&profile.Name,
+		&profile.UpdatedAt,
+		&profile.Bio,
+		&profile.ProfileImageUrl,
+		&profile.BannerImageUrl,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to update profile: %w", err)
 	}
 	return &profile, nil
 }

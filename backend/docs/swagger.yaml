@@ -982,6 +982,100 @@ paths:
       summary: Get a user profile
       tags:
       - users
+  /users/{id}/posts:
+    get:
+      description: Returns paginated posts authored by a user.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - default: 10
+        description: Pagination limit
+        in: query
+        name: limit
+        type: integer
+      - description: Opaque cursor returned by the previous page
+        in: query
+        name: cursor
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get User Posts
+      tags:
+      - posts
+  /users/me:
+    patch:
+      consumes:
+      - multipart/form-data
+      description: Applies nullable profile changes and optional cropped JPEG uploads
+        in one request. In the changes JSON part, omitted fields are unchanged and
+        null clears a field.
+      parameters:
+      - description: JSON profile changes; null clears bio or an image URL
+        in: formData
+        name: changes
+        required: true
+        type: string
+      - description: Cropped profile picture (JPEG, max 5 MB)
+        in: formData
+        name: profile_image
+        type: file
+      - description: Cropped banner (JPEG, max 5 MB)
+        in: formData
+        name: banner_image
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Profile'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update the current user's profile
+      tags:
+      - users
 securityDefinitions:
   BearerAuth:
     description: Type "Bearer" followed by a space and JWT token.
