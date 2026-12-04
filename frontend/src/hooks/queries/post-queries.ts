@@ -46,6 +46,28 @@ export const useFeedInfiniteQuery = () => {
   })
 }
 
+export const useUserPostsInfiniteQuery = (userId: string) => {
+  return useInfiniteQuery({
+    queryKey: postKeys.getUserPosts(userId),
+    initialPageParam: "",
+    queryFn: ({ pageParam }) =>
+      api
+        .url(`/users/${userId}/posts`)
+        .query({
+          limit: FEED_PAGE_SIZE,
+          ...(pageParam ? { cursor: pageParam } : {}),
+        })
+        .get()
+        .json<FeedPageResponse>(),
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination.has_more
+        ? lastPage.pagination.next_cursor
+        : undefined,
+    retry: false,
+    staleTime: 30_000,
+  })
+}
+
 export const useGetPost = (postId: number) => {
   return useQuery({
     queryKey: postKeys.getPost(postId),
@@ -129,6 +151,7 @@ export const useUploadNoteMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message)
       void queryClient.invalidateQueries({ queryKey: postKeys.feed })
+      void queryClient.invalidateQueries({ queryKey: postKeys.userPosts })
     },
     onError: (err) => {
       toast.error(err.message)
@@ -185,6 +208,7 @@ export const useUploadReviewMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message)
       void queryClient.invalidateQueries({ queryKey: postKeys.feed })
+      void queryClient.invalidateQueries({ queryKey: postKeys.userPosts })
       navigate({ to: `/` })
     },
     onError: (err) => {
@@ -206,6 +230,7 @@ export const useDeletePostMutation = (postId: number) => {
     onSuccess: (res) => {
       toast.success(res.message)
       queryClient.invalidateQueries({ queryKey: ["feed"] })
+      queryClient.invalidateQueries({ queryKey: postKeys.userPosts })
     },
     onError: (err) => {
       toast.error(err.message)

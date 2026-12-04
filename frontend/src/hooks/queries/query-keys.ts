@@ -17,14 +17,22 @@ export const userKeys = {
   auth: ["auth"] as const,
   session: () => [...userKeys.auth, "session"] as const,
   logout: () => [...userKeys.auth, "logout"] as const,
+  profile: (userId: string) => [...userKeys.auth, "profile", userId] as const,
+  profilePicture: (userId: string) =>
+    [...userKeys.profile(userId), "picture"] as const,
+  updateProfile: (userId: string) =>
+    [...userKeys.profile(userId), "update"] as const,
 }
 
 export const postKeys = {
   post: ["post"] as const,
   feed: ["feed"] as const,
+  userPosts: ["user-posts"] as const,
   getFeed: () => postKeys.feed,
+  getUserPosts: (userId: string) => [...postKeys.userPosts, userId] as const,
   getPost: (postId: number) => [postKeys.post, postId] as const,
-  getComments: (postId: number) => [...postKeys.post, postId, "comments"] as const,
+  getComments: (postId: number) =>
+    [...postKeys.post, postId, "comments"] as const,
   uploadNote: () => [...postKeys.post, "upload", "note"] as const,
   uploadReview: () => [...postKeys.post, "upload", "review"] as const,
   deletePost: (postId: number) => [...postKeys.post, "delete", postId] as const,

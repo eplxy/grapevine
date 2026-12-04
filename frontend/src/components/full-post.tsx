@@ -7,7 +7,7 @@ import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
 import { useMemo } from "react"
 import { MediaCarousel } from "./dashboard/post"
-import UserAvatar from "./user-avatar"
+import UserAvatar from "./avatar/user-avatar"
 import StarRating from "./review/star-rating"
 
 export interface FullPostProps {
@@ -30,7 +30,7 @@ export default function FullPost(props: FullPostProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-row items-center gap-4">
-        <UserAvatar username={props.post.author_name} />
+        <UserAvatar username={props.post.author_name} userId={ props.post.author_id} />
         <div className="flex flex-col">
           <span className="text-sm font-semibold">
             {props.post.author_name}

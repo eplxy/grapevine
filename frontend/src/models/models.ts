@@ -63,3 +63,9 @@ export interface LocationDetails {
   lng: number
   types?: string[]
 }
+
+export interface UserProfileModel {
+  bio: string | null
+  profile_image_url: string | null
+  banner_image_url: string | null
+}

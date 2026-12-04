@@ -1,12 +1,14 @@
 package handlers
 
 import (
+	"errors"
 	"grapevine/internal/database"
 	"grapevine/internal/responses"
 	"grapevine/internal/utils"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgconn"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -54,7 +56,12 @@ func (h *AuthHandler) RegisterHandler(c *gin.Context) {
 
 	id, err := h.repo.CreateUser(c.Request.Context(), req.Name, string(hashedPassword))
 	if err != nil {
-		responses.WriteError(c, http.StatusConflict, "user_exists", "A user with that name is already registered")
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			responses.WriteError(c, http.StatusConflict, "user_exists", "A user with that name is already registered")
+			return
+		}
+		responses.WriteInternalError(c, "registration_failed", "Failed to create user")
 		return
 	}
 

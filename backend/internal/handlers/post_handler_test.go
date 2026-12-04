@@ -24,6 +24,11 @@ type mediaRepoStub struct {
 type postRepoStub struct {
 	commentID int
 	liked     bool
+	userPosts database.FeedPage
+	userID    int
+	viewerID  int
+	limit     int
+	cursor    *database.FeedCursor
 }
 
 func (s *postRepoStub) CreateNote(context.Context, int, json.RawMessage, string, []string) (int, error) {
@@ -49,11 +54,84 @@ func (s *postRepoStub) UnlikePost(context.Context, int, int) error {
 func (s *postRepoStub) GetHomeFeed(context.Context, int, int, *database.FeedCursor) (database.FeedPage, error) {
 	return database.FeedPage{}, nil
 }
+func (s *postRepoStub) GetUserPosts(_ context.Context, limit, userID, viewerID int, cursor *database.FeedCursor) (database.FeedPage, error) {
+	s.limit = limit
+	s.userID = userID
+	s.viewerID = viewerID
+	s.cursor = cursor
+	return s.userPosts, nil
+}
 func (s *postRepoStub) GetPostByID(context.Context, int, int) (*models.FeedItem, error) {
 	return nil, nil
 }
 func (s *postRepoStub) GetComments(context.Context, int, int, *database.CommentCursor) (database.CommentPage, error) {
 	return database.CommentPage{}, nil
+}
+
+func TestGetUserPostsHandler(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	requestCursor := database.FeedCursor{
+		CreatedAt: time.Date(2026, time.September, 11, 19, 52, 0, 0, time.UTC),
+		PostID:    8,
+	}
+	encodedCursor, err := encodeFeedCursor(requestCursor)
+	if err != nil {
+		t.Fatalf("encodeFeedCursor returned an error: %v", err)
+	}
+	repo := &postRepoStub{userPosts: database.FeedPage{Items: []models.FeedItem{
+		{PostID: 10, AuthorID: 7},
+	}, HasMore: true}}
+	handler := &PostHandler{postRepo: repo}
+	router := gin.New()
+	router.GET("/users/:id/posts", func(c *gin.Context) {
+		c.Set("userID", "22")
+		handler.GetUserPostsHandler(c)
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/users/7/posts?limit=5&cursor="+encodedCursor, nil)
+	recorder := httptest.NewRecorder()
+	router.ServeHTTP(recorder, req)
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d; body: %s", recorder.Code, http.StatusOK, recorder.Body.String())
+	}
+	if repo.userID != 7 || repo.limit != 5 {
+		t.Fatalf("repository called with userID=%d limit=%d", repo.userID, repo.limit)
+	}
+	if repo.viewerID != 22 {
+		t.Fatalf("viewerID = %d, want 22", repo.viewerID)
+	}
+	if repo.cursor == nil || repo.cursor.PostID != requestCursor.PostID || !repo.cursor.CreatedAt.Equal(requestCursor.CreatedAt) {
+		t.Fatalf("repository cursor = %#v, want %#v", repo.cursor, &requestCursor)
+	}
+
+	var response struct {
+		Data       []models.FeedItem `json:"data"`
+		Pagination struct {
+			HasMore    bool   `json:"has_more"`
+			NextCursor string `json:"next_cursor"`
+		} `json:"pagination"`
+	}
+	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+	if !response.Pagination.HasMore || response.Pagination.NextCursor == "" {
+		t.Fatalf("pagination = %#v, want more results and a cursor", response.Pagination)
+	}
+}
+
+func TestGetUserPostsHandlerRejectsInvalidUserID(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	router.GET("/users/:id/posts", (&PostHandler{postRepo: &postRepoStub{}}).GetUserPostsHandler)
+
+	req := httptest.NewRequest(http.MethodGet, "/users/0/posts", nil)
+	recorder := httptest.NewRecorder()
+	router.ServeHTTP(recorder, req)
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
+	}
 }
 
 func TestFeedCursorRoundTrip(t *testing.T) {
@@ -92,6 +170,10 @@ func (s *mediaRepoStub) MoveMediaFromTmpToPosts(_ context.Context, fileName stri
 func (s *mediaRepoStub) DeleteMedia(_ context.Context, fileName string) error {
 	s.moved = append(s.moved, fileName)
 	return s.err
+}
+
+func (s *mediaRepoStub) UploadProfileImage(context.Context, int, database.ProfileImageKind, []byte) (string, error) {
+	return "", s.err
 }
 
 func TestFinalizeMedia(t *testing.T) {

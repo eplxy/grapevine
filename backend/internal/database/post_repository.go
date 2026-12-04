@@ -15,6 +15,9 @@ import (
 //go:embed queries/posts/get_home_feed.sql
 var getHomeFeedSQL string
 
+//go:embed queries/posts/get_user_posts.sql
+var getUserPostsSQL string
+
 //go:embed queries/posts/get_post_by_id.sql
 var getPostByIDSQL string
 
@@ -54,6 +57,7 @@ type PostDomain interface {
 	LikePost(ctx context.Context, postID, userID int) error
 	UnlikePost(ctx context.Context, postID, userID int) error
 	GetHomeFeed(ctx context.Context, limit, userID int, cursor *FeedCursor) (FeedPage, error)
+	GetUserPosts(ctx context.Context, limit, postAuthorID, viewerID int, cursor *FeedCursor) (FeedPage, error)
 	GetPostByID(ctx context.Context, postID, userID int) (*models.FeedItem, error)
 	GetComments(ctx context.Context, postID, limit int, cursor *CommentCursor) (CommentPage, error)
 }
@@ -416,6 +420,60 @@ func (r *PostRepository) GetHomeFeed(ctx context.Context, limit, userID int, cur
 	}
 
 	return FeedPage{Items: feed, HasMore: hasMore}, nil
+}
+
+// GetUserPosts returns a page of posts authored by one user.
+func (r *PostRepository) GetUserPosts(ctx context.Context, limit, postAuthorID, viewerID int, cursor *FeedCursor) (FeedPage, error) {
+	var cursorCreatedAt *time.Time
+	cursorPostID := 0
+	if cursor != nil {
+		cursorCreatedAt = &cursor.CreatedAt
+		cursorPostID = cursor.PostID
+	}
+
+	rows, err := r.db.Query(ctx, getUserPostsSQL, limit+1, cursorCreatedAt, cursorPostID, postAuthorID, viewerID)
+	if err != nil {
+		return FeedPage{}, fmt.Errorf("failed to query user posts: %w", err)
+	}
+	defer rows.Close()
+
+	posts := make([]models.FeedItem, 0, limit+1)
+	for rows.Next() {
+		var item models.FeedItem
+		var mediaJSON []byte
+		if err := rows.Scan(
+			&item.PostID,
+			&item.PostType,
+			&item.Content,
+			&item.TextContent,
+			&item.CreatedAt,
+			&item.AuthorID,
+			&item.AuthorName,
+			&item.Rating,
+			&item.LocationID,
+			&item.LocationName,
+			&item.LocationAddress,
+			&item.CommentCount,
+			&item.LikeCount,
+			&item.IsLikedByMe,
+			&mediaJSON,
+		); err != nil {
+			return FeedPage{}, fmt.Errorf("failed to scan user post row: %w", err)
+		}
+		if err := json.Unmarshal(mediaJSON, &item.Media); err != nil {
+			return FeedPage{}, fmt.Errorf("failed to unmarshal user post media json: %w", err)
+		}
+		posts = append(posts, item)
+	}
+	if err := rows.Err(); err != nil {
+		return FeedPage{}, fmt.Errorf("user post rows iteration error: %w", err)
+	}
+
+	hasMore := len(posts) > limit
+	if hasMore {
+		posts = posts[:limit]
+	}
+	return FeedPage{Items: posts, HasMore: hasMore}, nil
 }
 
 func (r *PostRepository) GetPostByID(ctx context.Context, postID, userID int) (*models.FeedItem, error) {

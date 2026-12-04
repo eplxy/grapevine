@@ -16,7 +16,8 @@ func SetupRouter(
 	authHandler *handlers.AuthHandler,
 	postHandler *handlers.PostHandler,
 	mediaHandler *handlers.MediaHandler,
-	locationHandler *handlers.LocationHandler) *gin.Engine {
+	locationHandler *handlers.LocationHandler,
+	profileHandler *handlers.ProfileHandler) *gin.Engine {
 
 	router := gin.Default()
 	router.SetTrustedProxies(nil)
@@ -53,6 +54,12 @@ func SetupRouter(
 
 	locationGroup.POST("/autocomplete", middleware.RateLimitMiddleware(autocompleteLimiter), locationHandler.LocationAutocompleteHandler)
 	locationGroup.POST("/details", middleware.RateLimitMiddleware(autocompleteLimiter), locationHandler.LocationDetailsHandler)
+
+	userGroup := router.Group("/users")
+	userGroup.PATCH("/me", middleware.AuthMiddleware(), profileHandler.PatchMyProfileHandler)
+	userGroup.GET("/:id/posts", middleware.OptionalAuthMiddleware(), postHandler.GetUserPostsHandler)
+	userGroup.GET("/:id/profile-picture", profileHandler.GetProfilePictureHandler)
+	userGroup.GET("/:id", profileHandler.GetProfileHandler)
 
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 

@@ -12,10 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as ReviewNewRouteImport } from './routes/review/new'
-import { Route as AppProfileRouteImport } from './routes/_app/profile'
 import { Route as AppMapRouteImport } from './routes/_app/map'
 import { Route as authRegisterRouteImport } from './routes/(auth)/register'
 import { Route as authLoginRouteImport } from './routes/(auth)/login'
+import { Route as AppProfileUserIdRouteImport } from './routes/_app/profile.$userId'
 import { Route as AppPostPostIdRouteImport } from './routes/_app/post.$postId'
 
 const AppRoute = AppRouteImport.update({
@@ -32,11 +32,6 @@ const ReviewNewRoute = ReviewNewRouteImport.update({
   path: '/review/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppProfileRoute = AppProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppMapRoute = AppMapRouteImport.update({
   id: '/map',
   path: '/map',
@@ -52,6 +47,11 @@ const authLoginRoute = authLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppProfileUserIdRoute = AppProfileUserIdRouteImport.update({
+  id: '/profile/$userId',
+  path: '/profile/$userId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPostPostIdRoute = AppPostPostIdRouteImport.update({
   id: '/post/$postId',
   path: '/post/$postId',
@@ -63,18 +63,18 @@ export interface FileRoutesByFullPath {
   '/login': typeof authLoginRoute
   '/register': typeof authRegisterRoute
   '/map': typeof AppMapRoute
-  '/profile': typeof AppProfileRoute
   '/review/new': typeof ReviewNewRoute
   '/post/$postId': typeof AppPostPostIdRoute
+  '/profile/$userId': typeof AppProfileUserIdRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof authLoginRoute
   '/register': typeof authRegisterRoute
   '/map': typeof AppMapRoute
-  '/profile': typeof AppProfileRoute
   '/review/new': typeof ReviewNewRoute
   '/': typeof AppIndexRoute
   '/post/$postId': typeof AppPostPostIdRoute
+  '/profile/$userId': typeof AppProfileUserIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -82,10 +82,10 @@ export interface FileRoutesById {
   '/(auth)/login': typeof authLoginRoute
   '/(auth)/register': typeof authRegisterRoute
   '/_app/map': typeof AppMapRoute
-  '/_app/profile': typeof AppProfileRoute
   '/review/new': typeof ReviewNewRoute
   '/_app/': typeof AppIndexRoute
   '/_app/post/$postId': typeof AppPostPostIdRoute
+  '/_app/profile/$userId': typeof AppProfileUserIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -94,28 +94,28 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/map'
-    | '/profile'
     | '/review/new'
     | '/post/$postId'
+    | '/profile/$userId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/register'
     | '/map'
-    | '/profile'
     | '/review/new'
     | '/'
     | '/post/$postId'
+    | '/profile/$userId'
   id:
     | '__root__'
     | '/_app'
     | '/(auth)/login'
     | '/(auth)/register'
     | '/_app/map'
-    | '/_app/profile'
     | '/review/new'
     | '/_app/'
     | '/_app/post/$postId'
+    | '/_app/profile/$userId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -148,13 +148,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewNewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/profile': {
-      id: '/_app/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AppProfileRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/map': {
       id: '/_app/map'
       path: '/map'
@@ -176,6 +169,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/profile/$userId': {
+      id: '/_app/profile/$userId'
+      path: '/profile/$userId'
+      fullPath: '/profile/$userId'
+      preLoaderRoute: typeof AppProfileUserIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/post/$postId': {
       id: '/_app/post/$postId'
       path: '/post/$postId'
@@ -188,16 +188,16 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppMapRoute: typeof AppMapRoute
-  AppProfileRoute: typeof AppProfileRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPostPostIdRoute: typeof AppPostPostIdRoute
+  AppProfileUserIdRoute: typeof AppProfileUserIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppMapRoute: AppMapRoute,
-  AppProfileRoute: AppProfileRoute,
   AppIndexRoute: AppIndexRoute,
   AppPostPostIdRoute: AppPostPostIdRoute,
+  AppProfileUserIdRoute: AppProfileUserIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

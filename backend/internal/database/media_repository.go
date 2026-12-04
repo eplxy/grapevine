@@ -2,6 +2,8 @@ package database
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"time"
@@ -18,7 +20,15 @@ type MediaDomain interface {
 	GenerateUploadURL(fileName string, contentType string) (string, string, error)
 	MoveMediaFromTmpToPosts(ctx context.Context, fileName string) error
 	DeleteMedia(ctx context.Context, fileName string) error
+	UploadProfileImage(ctx context.Context, userID int, kind ProfileImageKind, image []byte) (string, error)
 }
+
+type ProfileImageKind string
+
+const (
+	ProfilePicture ProfileImageKind = "profile"
+	ProfileBanner  ProfileImageKind = "banner"
+)
 
 // DeleteMedia removes a finalized post object. Missing objects are treated as
 // success so cleanup can be retried safely.
@@ -82,4 +92,41 @@ func (r *MediaRepository) MoveMediaFromTmpToPosts(ctx context.Context, fileName 
 	}
 
 	return nil
+}
+
+func (r *MediaRepository) UploadProfileImage(ctx context.Context, userID int, kind ProfileImageKind, image []byte) (string, error) {
+	if userID < 1 {
+		return "", fmt.Errorf("invalid user ID %d", userID)
+	}
+
+	var prefix string
+	switch kind {
+	case ProfilePicture:
+		prefix = "profile"
+	case ProfileBanner:
+		prefix = "banner"
+	default:
+		return "", fmt.Errorf("unsupported profile image kind %q", kind)
+	}
+
+	var objectID [16]byte
+	if _, err := rand.Read(objectID[:]); err != nil {
+		return "", fmt.Errorf("failed to generate profile image name: %w", err)
+	}
+
+	objectName := fmt.Sprintf("%s/%d-%s.jpg", prefix, userID, hex.EncodeToString(objectID[:]))
+	writer := r.client.Bucket(r.bucket).Object(objectName).NewWriter(ctx)
+	writer.ContentType = "image/jpeg"
+	writer.CacheControl = "public, max-age=31536000, immutable"
+
+	if _, err := writer.Write(image); err != nil {
+		_ = writer.Close()
+		return "", fmt.Errorf("failed to write profile image: %w", err)
+	}
+	if err := writer.Close(); err != nil {
+		return "", fmt.Errorf("failed to save profile image: %w", err)
+	}
+
+	publicURL := fmt.Sprintf("https://storage.googleapis.com/%s/%s", r.bucket, objectName)
+	return publicURL, nil
 }

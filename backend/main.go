@@ -47,6 +47,9 @@ func main() {
 	if err := database.EnsureSocialSchema(ctx, dbpool); err != nil {
 		checkErr(err)
 	}
+	if err := database.EnsureProfileSchema(ctx, dbpool); err != nil {
+		checkErr(err)
+	}
 	gcsClient, err := storage.NewClient(ctx)
 	checkErr(err)
 
@@ -67,8 +70,9 @@ func main() {
 	postHandler := handlers.NewPostHandler(postRepo, locationRepo, mediaRepo)
 	mediaHandler := handlers.NewMediaHandler(mediaRepo)
 	locationHandler := handlers.NewLocationHandler(locationRepo, placesClient)
+	profileHandler := handlers.NewProfileHandler(userRepo, mediaRepo)
 
-	engine := router.SetupRouter(env, authHandler, postHandler, mediaHandler, locationHandler)
+	engine := router.SetupRouter(env, authHandler, postHandler, mediaHandler, locationHandler, profileHandler)
 	engine.Run()
 }
 

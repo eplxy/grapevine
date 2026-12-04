@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select"
-import UserAvatar from "../user-avatar"
+import UserAvatar from "../avatar/user-avatar"
 import CreateNoteDialog from "./create-note-dialog"
 import PostList from "./post-list"
 
@@ -34,7 +34,7 @@ function NewPostBar() {
     <CreateNoteDialog
       triggerComponent={
         <div className="mx-4 hidden min-h-16 items-center gap-4 rounded-lg border border-border bg-card px-4 shadow-xs hover:border-neutral-700 sm:flex">
-          <UserAvatar username={authSessionQuery?.data?.username} />
+          <UserAvatar username={authSessionQuery.data?.username} userId={authSessionQuery.data?.user_id} />
           <span className="text-muted-foreground">{getText()}</span>
         </div>
       }
