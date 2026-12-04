@@ -21,7 +21,7 @@ export function MobileBottomNav() {
       </NewPostButton>
       <NavButton
         item={NavigationMapping[2]}
-        isAuthenticated={sessionQuery.data?.authenticated === true}
+        isAuthenticated={sessionQuery.data?.authenticated}
         userId={
           sessionQuery.data?.authenticated
             ? sessionQuery.data.user_id
@@ -52,18 +52,15 @@ function NavButton(props: {
 }) {
   if (props.item.needsAuth && !props.isAuthenticated) {
     return (
-      <LoginDialog
-        triggerComponent={
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            aria-label={props.item.title}
-            className="p-2 text-muted-foreground"
-          >
-            {props.item.icon}
-          </Button>
-        }
-      />
+      <Link
+        to="/login"
+        params={{ userId: props.userId || "" }}
+        activeProps={{ className: "text-primary" }}
+        inactiveProps={{ className: "text-muted-foreground" }}
+        className="p-2"
+      >
+        {props.item.icon}
+      </Link>
     )
   }
 
