@@ -33,11 +33,11 @@ function RouteComponent() {
           {profileQuery.isSuccess && profileQuery.data?.name}
         </h1>
         {profile?.bio && <span>{profile.bio}</span>}
-        <div className="flex flex-row gap-8">
+        {/*<div className="flex flex-row gap-8">
           <span className="text-sm text-muted-foreground">Posts</span>
           <span className="text-sm text-muted-foreground">Followers</span>
           <span className="text-sm text-muted-foreground">Following</span>
-        </div>
+        </div>*/}
       </div>
     )
   }

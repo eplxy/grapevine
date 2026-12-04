@@ -2,6 +2,7 @@ import { getInitials } from "@/lib/utils/string-utils"
 import { type ComponentProps, type ReactNode } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { useProfilePictureQuery } from "@/hooks/queries/user-queries"
+import { User } from "lucide-react"
 
 export type UserAvatarProps = {
   username?: string
@@ -17,14 +18,18 @@ export default function UserAvatar(props: UserAvatarProps) {
 
   const src = () => {
     if (!props.src && !!props.userId) {
-      return avatarQuery.data?.profile_image_url
+      return avatarQuery.data?.profile_image_url || undefined
     }
 
     return avatarProps.src === null ? undefined : avatarProps.src
   }
 
-  const fallbackName = avatarProps.username || "?"
-  const fallbackDisplay = getInitials(fallbackName)
+  console.log(avatarProps.username, getInitials(avatarProps.username || "?"))
+  const fallbackDisplay: ReactNode = avatarProps.username ? (
+    getInitials(avatarProps.username)
+  ) : (
+    <User />
+  )
 
   return (
     <Avatar {...avatarProps}>

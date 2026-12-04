@@ -10,6 +10,7 @@ import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
 import { Loader2, Send } from "lucide-react"
 import { useState } from "react"
+import UserAvatar from "./avatar/user-avatar"
 
 dayjs.extend(relativeTime)
 
@@ -18,8 +19,7 @@ export default function CommentSection({ postId }: { postId: number }) {
   const commentsQuery = useCommentsInfiniteQuery(postId)
   const createCommentMutation = useCreateCommentMutation(postId)
   const sessionQuery = useAuthSessionQuery()
-  const comments =
-    commentsQuery.data?.pages.flatMap((page) => page.data) ?? []
+  const comments = commentsQuery.data?.pages.flatMap((page) => page.data) ?? []
   const isAuthenticated = sessionQuery.data?.authenticated === true
   const canSubmit = content.trim().length > 0 && content.trim().length <= 2000
 
@@ -80,11 +80,10 @@ export default function CommentSection({ postId }: { postId: number }) {
       <div className="flex flex-col divide-y divide-border">
         {comments.map((comment) => (
           <article key={comment.id} className="flex gap-3 py-3">
-            <Avatar size="sm">
-              <AvatarFallback>
-                {comment.author_name.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <UserAvatar
+              userId={String(comment.user_id)}
+              username={comment.author_name}
+            />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <p className="text-sm font-medium">{comment.author_name}</p>
@@ -95,7 +94,7 @@ export default function CommentSection({ postId }: { postId: number }) {
                   {dayjs(comment.created_at).fromNow()}
                 </time>
               </div>
-              <p className="whitespace-pre-wrap break-words text-sm">
+              <p className="text-sm break-words whitespace-pre-wrap">
                 {comment.content}
               </p>
             </div>

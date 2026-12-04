@@ -29,7 +29,11 @@ export default function LoadingScreen() {
 
   return (
     <div className="flex min-h-svh flex-col justify-between">
-      <Progress className="rounded-none" value={progress} />
+      <Progress
+        className="rounded-none"
+        indicatorClassName="bg-linear-to-r from-green-800 to-lime-600"
+        value={progress}
+      />
       <div className="flex flex-col items-center justify-center gap-4 p-6">
         <h1 className="text-center text-2xl">
           <span className="linear bg-linear-to-br from-green-800 to-lime-600 bg-clip-text font-bold text-transparent">
