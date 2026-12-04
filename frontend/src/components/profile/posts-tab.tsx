@@ -2,6 +2,7 @@ import { useUserPostsInfiniteQuery } from "@/hooks/queries/post-queries"
 import { useEffect, useMemo, useRef } from "react"
 import { Button } from "../ui/button"
 import Post from "../dashboard/post"
+import { Separator } from "../ui/separator"
 
 export default function PostsTab(props: { userId: string }) {
   const postsQuery = useUserPostsInfiniteQuery(props.userId)
@@ -66,7 +67,7 @@ export default function PostsTab(props: { userId: string }) {
   if (posts.length === 0) {
     return (
       <div className="py-8 text-center text-sm text-muted-foreground">
-        This user hasn&apos;t posted anything yet.
+        This user has not posted anything yet.
       </div>
     )
   }
@@ -74,16 +75,17 @@ export default function PostsTab(props: { userId: string }) {
   return (
     <div className="flex flex-col gap-6 py-4">
       {posts.map((post) => (
-        <Post key={post.post_id} feedItem={post} variant="profile" />
+        <>
+          <Post key={post.post_id} feedItem={post} variant="profile" />
+          <Separator />
+        </>
       ))}
       <div ref={sentinelRef} className="flex min-h-10 w-full justify-center">
         {isFetchingNextPage && (
           <span className="text-sm text-muted-foreground">Loading more...</span>
         )}
         {!hasNextPage && (
-          <span className="text-sm text-muted-foreground">
-            You&apos;re all caught up.
-          </span>
+          <span className="text-sm text-muted-foreground">That's all!</span>
         )}
         {isFetchNextPageError && (
           <Button variant="outline" onClick={() => void fetchNextPage()}>

@@ -1,3 +1,4 @@
+import EditProfileDialog from "@/components/dialog/edit-profile-dialog"
 import ProfileTabs from "@/components/profile/profile-tabs"
 import UserAvatar from "@/components/user-avatar"
 import { useAuthSessionQuery } from "@/hooks/queries/auth-queries"
@@ -22,11 +23,11 @@ function RouteComponent() {
   const sessionQuery = useAuthSessionQuery()
   const profileQuery = useProfileQuery(userId)
   const profile = profileQuery.data
-  const isOwner = sessionQuery.data?.user_id === userId
+  const isOwner = sessionQuery.data?.user_id == userId
 
   const renderInfoSection = () => {
     return (
-      <div className="flex flex-col gap-2 p-6">
+      <div className="flex flex-col gap-2 px-6 py-2">
         <h1 className="text-2xl font-semibold">
           {profileQuery.isSuccess && profileQuery.data?.name}
         </h1>
@@ -45,6 +46,7 @@ function RouteComponent() {
       <div className="relative mb-20">
         <div className="h-48 w-full bg-accent" />
         <UserAvatar className="absolute bottom-0 left-4 h-36 w-36 translate-y-1/2 border-4 border-card" />
+        {isOwner && !!profile && <EditProfileDialog current={profile} />}
       </div>
     )
   }
@@ -56,6 +58,7 @@ function RouteComponent() {
         {renderInfoSection()}
         <ProfileTabs profile={profile} />
       </div>
+      <aside className="sticky top-0 ml-8 hidden h-screen w-[320px] flex-col px-6 py-6 xl:flex"></aside>
     </>
   )
 }

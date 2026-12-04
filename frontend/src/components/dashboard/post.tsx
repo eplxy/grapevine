@@ -109,7 +109,7 @@ export default function Post(props: PostProps) {
   return (
     <Card
       className={clsx("cursor-pointer border-b border-none pb-4 shadow-none", {
-        "rounded-none ring-0": props.variant === "profile",
+        "rounded-none ring-0 pb-0": props.variant === "profile",
       })}
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
