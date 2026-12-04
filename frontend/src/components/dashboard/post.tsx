@@ -144,7 +144,7 @@ export default function Post(props: PostProps) {
                   {feedItem.location_name}
                 </span>
               </TooltipTrigger>
-              <TooltipContent>{feedItem.location_address}</TooltipContent>
+              <TooltipContent side="right">{feedItem.location_address}</TooltipContent>
             </Tooltip>
             {feedItem.rating && (
               <StarRating rating={feedItem.rating} displayOnly size="xs" />

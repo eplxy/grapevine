@@ -4,7 +4,6 @@ export function hasEmoji(value: string) {
 
 export function getInitials(value: string) {
   const parts = value.split(/[\s-]+/).filter(Boolean)
-  console.log(value, parts)
   if (parts.length === 0) return ""
 
   if (parts.length === 1) {

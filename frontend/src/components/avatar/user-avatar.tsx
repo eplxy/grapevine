@@ -1,4 +1,5 @@
 import { getInitials } from "@/lib/utils/string-utils"
+import { Link } from "@tanstack/react-router"
 import { type ComponentProps, type ReactNode } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { useProfilePictureQuery } from "@/hooks/queries/user-queries"
@@ -24,18 +25,34 @@ export default function UserAvatar(props: UserAvatarProps) {
     return avatarProps.src === null ? undefined : avatarProps.src
   }
 
-  console.log(avatarProps.username, getInitials(avatarProps.username || "?"))
   const fallbackDisplay: ReactNode = avatarProps.username ? (
     getInitials(avatarProps.username)
   ) : (
     <User />
   )
 
-  return (
+  const avatar = (
     <Avatar {...avatarProps}>
       {src && <AvatarImage src={src()} />}
       <AvatarFallback>{fallbackDisplay}</AvatarFallback>
       {action}
     </Avatar>
+  )
+
+  if (!props.userId || action) return avatar
+
+  return (
+    <Link
+      to="/profile/$userId"
+      params={{ userId: props.userId }}
+      aria-label={
+        avatarProps.username
+          ? `View ${avatarProps.username}'s profile`
+          : "View user profile"
+      }
+      className="inline-flex"
+    >
+      {avatar}
+    </Link>
   )
 }
