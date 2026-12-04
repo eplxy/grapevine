@@ -71,7 +71,7 @@ function NavButton(props: {
     return (
       <Link
         to="/profile/$userId"
-        params={{ userId: props.userId }}
+        params={{ userId: props.userId || "" }}
         activeProps={{ className: "text-primary" }}
         inactiveProps={{ className: "text-muted-foreground" }}
         className="p-2"
