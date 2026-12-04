@@ -4,7 +4,7 @@ import { healthQueryOptions } from "@/hooks/queries/health-queries"
 import { userKeys } from "@/hooks/queries/query-keys"
 import { api, baseApi, setAccessToken } from "@/lib/api"
 import type { RouterContext } from "@/router"
-import { createRootRouteWithContext, Outlet } from "@tanstack/react-router"
+import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router"
 import type { WretchError } from "wretch"
 
 export const AUTH_STALE_TIME_MS = 1000 * 60 * 5
@@ -67,6 +67,14 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     <div className="flex min-h-svh flex-col items-center justify-center">
       <p>An error has occurred.</p>
       <p className="text-red-400">{error.message}</p>
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="m-auto flex flex-col items-center justify-center">
+      <p>The page you're looking for could not be found...</p>
+      <Link to="/" className="hover:text-green-600">
+        take me back home!
+      </Link>
     </div>
   ),
 })

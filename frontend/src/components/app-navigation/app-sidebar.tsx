@@ -18,17 +18,24 @@ import {
 import NewPostButton from "../buttons/new-post-button"
 import { DashboardSettingsPopover } from "./dash-settings-popover"
 import { useAuthSessionQuery } from "@/hooks/queries/auth-queries"
+import LoginDialog from "../dialog/login-dialog"
 
 export interface NavMapItemModel {
   title: string
   route: string
   icon: ReactNode
+  needsAuth?: boolean
 }
 
 export const NavigationMapping: NavMapItemModel[] = [
   { title: "Home", route: "/", icon: <Home /> },
   { title: "Map", route: "/map", icon: <Map /> },
-  { title: "Profile", route: "/profile/$userId", icon: <User /> },
+  {
+    title: "Profile",
+    route: "/profile/$userId",
+    icon: <User />,
+    needsAuth: true,
+  },
 ]
 
 export function AppSidebar() {
@@ -55,23 +62,37 @@ export function AppSidebar() {
             <SidebarMenu>
               {NavigationMapping.map((item: NavMapItemModel) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    className="h-12 [&>svg]:size-6"
-                    asChild
-                    isActive={pathname.toLowerCase() == item.route}
-                  >
-                    <Link
-                      to={item.route}
-                      params={
-                        item.route === "/profile/$userId"
-                          ? { userId: sessionQuery.data?.user_id }
-                          : {}
+                  {item.needsAuth && !sessionQuery.data?.authenticated ? (
+                    <LoginDialog
+                      triggerComponent={
+                        <SidebarMenuButton
+                          className="h-12 [&>svg]:size-6"
+                          isActive={pathname.toLowerCase() == item.route}
+                        >
+                          {item.icon}
+                          <span className="ml-2">{item.title}</span>
+                        </SidebarMenuButton>
                       }
+                    />
+                  ) : (
+                    <SidebarMenuButton
+                      className="h-12 [&>svg]:size-6"
+                      asChild
+                      isActive={pathname.toLowerCase() == item.route}
                     >
-                      {item.icon}
-                      <span className="ml-2">{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
+                      <Link
+                        to={item.route}
+                        params={
+                          item.route === "/profile/$userId"
+                            ? { userId: sessionQuery.data?.user_id }
+                            : {}
+                        }
+                      >
+                        {item.icon}
+                        <span className="ml-2">{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  )}
                 </SidebarMenuItem>
               ))}
               <MorePopoverButton />

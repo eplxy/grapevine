@@ -3,10 +3,41 @@ import CommentSection from "@/components/comment-section"
 import FullPost from "@/components/full-post"
 import { Separator } from "@/components/ui/separator"
 import { useGetPost } from "@/hooks/queries/post-queries"
-import { createFileRoute } from "@tanstack/react-router"
+import { postKeys } from "@/hooks/queries/query-keys"
+import { api } from "@/lib/api"
+import type { FeedItemModel } from "@/models/models"
+import { createFileRoute, notFound } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/_app/post/$postId")({
   component: RouteComponent,
+  loader: async ({ context, params }) => {
+    const postId = Number(params.postId)
+    if (!Number.isSafeInteger(postId) || postId < 1) {
+      throw notFound()
+    }
+
+    try {
+      await context.queryClient.fetchQuery({
+        queryKey: postKeys.getPost(postId),
+        queryFn: () => api.url(`/posts/${postId}`).get().json<FeedItemModel>(),
+        retry: false,
+      })
+    } catch (error) {
+      const status =
+        typeof error === "object" && error !== null && "status" in error
+          ? error.status
+          : undefined
+      if (status === 404) {
+        throw notFound()
+      }
+      throw error
+    }
+  },
+  notFoundComponent: () => (
+    <div className="flex min-h-svh flex-col items-center justify-center">
+      <p>This post could not be found</p>
+    </div>
+  ),
 })
 
 function RouteComponent() {
