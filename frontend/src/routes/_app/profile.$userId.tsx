@@ -9,12 +9,7 @@ import {
   useProfileQuery,
 } from "@/hooks/queries/user-queries"
 import { api } from "@/lib/api"
-import {
-  createFileRoute,
-  Link,
-  notFound,
-  redirect,
-} from "@tanstack/react-router"
+import { createFileRoute, Link, notFound } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/_app/profile/$userId")({
   component: RouteComponent,
@@ -36,14 +31,6 @@ export const Route = createFileRoute("/_app/profile/$userId")({
         throw notFound()
       }
       throw error
-    }
-  },
-  beforeLoad: ({ context }) => {
-    if (!context.auth.isAuthenticated) {
-      throw redirect({
-        to: "/login",
-        replace: true,
-      })
     }
   },
   notFoundComponent: () => (
