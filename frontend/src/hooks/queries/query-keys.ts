@@ -18,6 +18,8 @@ export const userKeys = {
   session: () => [...userKeys.auth, "session"] as const,
   logout: () => [...userKeys.auth, "logout"] as const,
   profile: (userId: string) => [...userKeys.auth, "profile", userId] as const,
+  profilePicture: (userId: string) =>
+    [...userKeys.profile(userId), "picture"] as const,
   updateProfile: (userId: string) =>
     [...userKeys.profile(userId), "update"] as const,
 }

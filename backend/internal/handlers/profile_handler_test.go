@@ -137,6 +137,52 @@ func TestGetProfileHandlerReturnsInternalError(t *testing.T) {
 	}
 }
 
+func TestGetProfilePictureHandlerReturnsPictureURL(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	pictureURL := "https://storage.example/profile/12.jpg"
+	router.GET("/users/:id/profile-picture", NewProfileHandler(&profileRepoStub{
+		profile: &models.Profile{
+			ID:              12,
+			ProfileImageUrl: &pictureURL,
+		},
+	}, nil).GetProfilePictureHandler)
+
+	recorder := httptest.NewRecorder()
+	router.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/users/12/profile-picture", nil))
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("expected status %d, got %d: %s", http.StatusOK, recorder.Code, recorder.Body.String())
+	}
+	var picture models.ProfilePicture
+	if err := json.Unmarshal(recorder.Body.Bytes(), &picture); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+	if picture.ProfileImageUrl == nil || *picture.ProfileImageUrl != pictureURL {
+		t.Fatalf("unexpected profile picture response: %#v", picture)
+	}
+}
+
+func TestGetProfilePictureHandlerReturnsNullWhenUnset(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	router.GET("/users/:id/profile-picture", NewProfileHandler(&profileRepoStub{
+		profile: &models.Profile{ID: 12},
+	}, nil).GetProfilePictureHandler)
+
+	recorder := httptest.NewRecorder()
+	router.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/users/12/profile-picture", nil))
+
+	var response map[string]interface{}
+	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
+		t.Fatalf("failed to decode response: %v", err)
+	}
+	imageURL, found := response["profile_image_url"]
+	if recorder.Code != http.StatusOK || !found || imageURL != nil {
+		t.Fatalf("expected a null profile image response, got %d: %s", recorder.Code, recorder.Body.String())
+	}
+}
+
 func TestPatchMyProfileHandlerUpdatesCroppedImagesAndBio(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	var update models.ProfileUpdate

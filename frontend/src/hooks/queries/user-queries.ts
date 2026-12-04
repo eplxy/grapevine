@@ -36,6 +36,10 @@ export interface GetUserProfileResponseModel {
   banner_image_url: string | null
 }
 
+export interface GetUserProfilePictureResponseModel {
+  profile_image_url: string | null
+}
+
 export const useLoginMutation = () => {
   return useMutation({
     mutationKey: userKeys.login,
@@ -98,6 +102,23 @@ export const useProfileQuery = (userId: string) => {
   })
 }
 
+export const useProfilePictureQuery = (userId: string) => {
+  return useQuery({
+    queryKey: userKeys.profilePicture(userId),
+    queryFn: async () => {
+      try {
+        return await api
+          .url(`/users/${userId}/profile-picture`)
+          .get()
+          .json<GetUserProfilePictureResponseModel>()
+      } catch (err) {
+        throw new Error(getErrorMessage(err), { cause: err })
+      }
+    },
+    enabled: !!userId
+  })
+}
+
 export const useProfileUpdateMutation = (userId: string) => {
   return useMutation({
     mutationKey: userKeys.updateProfile(userId),
@@ -114,6 +135,9 @@ export const useProfileUpdateMutation = (userId: string) => {
     },
     onSuccess: (profile) => {
       queryClient.setQueryData(userKeys.profile(userId), profile)
+      queryClient.setQueryData(userKeys.profilePicture(userId), {
+        profile_image_url: profile.profile_image_url,
+      })
       queryClient.invalidateQueries({ queryKey: userKeys.profile(userId) })
     },
   })

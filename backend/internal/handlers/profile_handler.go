@@ -71,6 +71,38 @@ func (h *ProfileHandler) GetProfileHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, profile)
 }
 
+// GetProfilePictureHandler returns a user's profile picture URL.
+// @Summary      Get a user profile picture
+// @Description  Return the profile picture URL associated with a user ID.
+// @Tags         users
+// @Produce      json
+// @Param        id path int true "User ID"
+// @Success      200 {object} models.ProfilePicture
+// @Failure      400 {object} responses.ErrorResponse
+// @Failure      404 {object} responses.ErrorResponse
+// @Failure      500 {object} responses.ErrorResponse
+// @Router       /users/{id}/profile-picture [get]
+func (h *ProfileHandler) GetProfilePictureHandler(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id < 1 {
+		responses.WriteBadRequest(c, "invalid_user_id", "User ID must be a positive integer")
+		return
+	}
+
+	profile, err := h.profileRepo.GetProfileByID(c.Request.Context(), id)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			responses.WriteError(c, http.StatusNotFound, "not_found", "Profile does not exist")
+			return
+		}
+		fmt.Printf("profile picture fetch failed: %v\n", err)
+		responses.WriteInternalError(c, "profile_picture_fetch_failed", "Failed to load profile picture")
+		return
+	}
+
+	c.JSON(http.StatusOK, models.ProfilePicture{ProfileImageUrl: profile.ProfileImageUrl})
+}
+
 type profileChangesPart struct {
 	Bio             json.RawMessage `json:"bio"`
 	ProfileImageURL json.RawMessage `json:"profile_image_url"`

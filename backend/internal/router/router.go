@@ -58,6 +58,7 @@ func SetupRouter(
 	userGroup := router.Group("/users")
 	userGroup.PATCH("/me", middleware.AuthMiddleware(), profileHandler.PatchMyProfileHandler)
 	userGroup.GET("/:id/posts", middleware.OptionalAuthMiddleware(), postHandler.GetUserPostsHandler)
+	userGroup.GET("/:id/profile-picture", profileHandler.GetProfilePictureHandler)
 	userGroup.GET("/:id", profileHandler.GetProfileHandler)
 
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))

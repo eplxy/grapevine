@@ -11,6 +11,10 @@ type Profile struct {
 	BannerImageUrl  *string   `json:"banner_image_url"`
 }
 
+type ProfilePicture struct {
+	ProfileImageUrl *string `json:"profile_image_url"`
+}
+
 type ProfileFieldUpdate struct {
 	Set   bool
 	Value *string

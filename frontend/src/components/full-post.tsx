@@ -30,7 +30,7 @@ export default function FullPost(props: FullPostProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-row items-center gap-4">
-        <UserAvatar username={props.post.author_name} />
+        <UserAvatar username={props.post.author_name} userId={ props.post.author_id} />
         <div className="flex flex-col">
           <span className="text-sm font-semibold">
             {props.post.author_name}

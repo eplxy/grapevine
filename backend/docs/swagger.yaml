@@ -219,6 +219,11 @@ definitions:
       updated_at:
         type: string
     type: object
+  models.ProfilePicture:
+    properties:
+      profile_image_url:
+        type: string
+    type: object
   responses.ErrorResponse:
     properties:
       code:
@@ -1023,6 +1028,37 @@ paths:
       summary: Get User Posts
       tags:
       - posts
+  /users/{id}/profile-picture:
+    get:
+      description: Return the profile picture URL associated with a user ID.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ProfilePicture'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/responses.ErrorResponse'
+      summary: Get a user profile picture
+      tags:
+      - users
   /users/me:
     patch:
       consumes:

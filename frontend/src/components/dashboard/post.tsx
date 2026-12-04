@@ -118,7 +118,7 @@ export default function Post(props: PostProps) {
     >
       <CardHeader className="flex flex-row justify-between">
         <div className="flex flex-row items-center gap-4">
-          <UserAvatar username={props.feedItem.author_name} />
+          <UserAvatar username={props.feedItem.author_name} userId={props.feedItem.author_id} />
           <div className="flex flex-col">
             <span className="text-sm font-semibold">
               {feedItem.author_name}

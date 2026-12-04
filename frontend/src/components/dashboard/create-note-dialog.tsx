@@ -188,7 +188,7 @@ function CreateNoteDialogInnerContent(props: InnerProps) {
   return (
     <>
       <div className="flex flex-1 flex-row gap-4 overflow-hidden">
-        <UserAvatar username={props.user?.username} />
+        <UserAvatar username={props.user?.username} userId={props.user?.user_id} />
         <div className="flex w-full flex-1 flex-col overflow-hidden">
           <div className="flex w-full justify-between">
             <span className="pb-1 text-lg text-primary">
